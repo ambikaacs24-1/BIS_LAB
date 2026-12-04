@@ -1,0 +1,37 @@
+import random
+
+def fitness(x):
+    return x**2
+
+n = int(input("Number of cells: "))
+iterations = int(input("Number of iterations: "))
+mr = float(input("Mutation rate: "))
+
+cells = [random.uniform(0, 10) for _ in range(n)]
+best = max(cells, key=fitness)
+
+for i in range(iterations):
+    new_cells = []
+
+    for j in range(n):
+        new = (cells[j] + best)/2
+
+        if random.random() < mr:
+            new += random.uniform(-1, 1)
+
+        new = max(0, min(10, new))
+
+        if fitness(new) > fitness(cells[j]):
+            new_cells.append(new)
+        else:
+            new_cells.append(cells[j])
+
+    cells = new_cells
+    best = max([best] + cells, key=fitness)
+
+    print("Iteration:", i+1,
+          "Best solution:", best,
+          "Fitness:", fitness(best))
+
+print("Final best solution:", best)
+print("Final fitness:", fitness(best))
