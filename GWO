@@ -1,0 +1,42 @@
+import random
+
+def fitness(x):
+    return x**2
+
+n = int(input("Number of wolves: "))
+iterations = int(input("Number of iterations: "))
+
+wolves = [random.uniform(0, 10) for _ in range(n)]
+best = max(wolves, key=fitness)
+
+for i in range(iterations):
+    wolves.sort(key=fitness, reverse=True)
+
+    alpha = wolves[0]
+    beta = wolves[1]
+    delta = wolves[2]
+
+    a = 2 - 2*i/iterations
+
+    for j in range(n):
+        values = []
+
+        for leader in [alpha, beta, delta]:
+            A = 2*a*random.random() - a
+            C = 2*random.random()
+
+            D = abs(C*leader - wolves[j])
+            X = leader - A*D
+            values.append(X)
+
+        wolves[j] = sum(values)/3
+        wolves[j] = max(0, min(10, wolves[j]))
+
+    best = max([best] + wolves, key=fitness)
+
+    print("Iteration:", i+1,
+          "Best solution:", best,
+          "Fitness:", fitness(best))
+
+print("Final best solution:", best)
+print("Final fitness:", fitness(best))
