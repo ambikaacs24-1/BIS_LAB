@@ -1,0 +1,89 @@
+import random
+
+functions = ['+', '-', '*']
+terminals = ['x', '1', '2']
+
+n = int(input("Population size: "))
+iterations = int(input("Generations: "))
+h = int(input("Head length: "))
+cr = float(input("Crossover rate: "))
+mr = float(input("Mutation rate: "))
+
+t = h + 1
+
+def chromosome():
+    return (
+        random.choices(functions + terminals, k=h)
+        + random.choices(terminals, k=t)
+    )
+
+def decode(gene):
+    queue = [gene[0]]
+    children = [[]]
+    pos = 1
+
+    for j in range(len(gene)):
+        if j >= len(queue):
+            break
+
+        if queue[j] in functions:
+            children[j] = [len(queue), len(queue)+1]
+            queue.extend(gene[pos:pos+2])
+            children.extend([[], []])
+            pos += 2
+
+    def expression(j):
+        if queue[j] in terminals:
+            return queue[j]
+
+        a, b = children[j]
+
+        return "(" + expression(a) + queue[j] + expression(b) + ")"
+
+    return expression(0)
+
+def fitness(gene):
+    expr = decode(gene)
+    error = 0
+
+    for x in range(6):
+        y = eval(expr)
+        error += (x*x - y)**2
+
+    return 1/(1 + error)
+
+pop = [chromosome() for _ in range(n)]
+best = max(pop, key=fitness)
+
+for i in range(iterations):
+    pop.sort(key=fitness, reverse=True)
+    new_pop = [pop[0].copy()]
+
+    while len(new_pop) < n:
+        p1 = random.choice(pop[:max(1, n//2)])
+        p2 = random.choice(pop[:max(1, n//2)])
+
+        child = p1.copy()
+
+        if random.random() < cr:
+            point = random.randint(1, h+t-1)
+            child = p1[:point] + p2[point:]
+
+        for j in range(h+t):
+            if random.random() < mr:
+                if j < h:
+                    child[j] = random.choice(functions + terminals)
+                else:
+                    child[j] = random.choice(terminals)
+
+        new_pop.append(child)
+
+    pop = new_pop
+    best = max([best] + pop, key=fitness)
+
+    print("Iteration:", i+1,
+          "Best solution:", decode(best),
+          "Fitness:", fitness(best))
+
+print("Final best solution:", decode(best))
+print("Final fitness:", fitness(best))
