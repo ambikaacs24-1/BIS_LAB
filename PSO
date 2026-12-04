@@ -1,0 +1,40 @@
+import random
+
+def fitness(x):
+    return x ** 2
+
+n = int(input("Number of particles: "))
+iterations = int(input("Iterations: "))
+w = float(input("Inertia weight: "))
+c1 = float(input("Cognitive coefficient: "))
+c2 = float(input("Social coefficient: "))
+
+x = [random.uniform(0, 10) for _ in range(n)]
+v = [0.0] * n
+
+pbest = x.copy()
+gbest = max(pbest, key=fitness)
+
+for i in range(iterations):
+    for j in range(n):
+        r1 = random.random()
+        r2 = random.random()
+
+        v[j] = (w * v[j]
+                + c1 * r1 * (pbest[j] - x[j])
+                + c2 * r2 * (gbest - x[j]))
+
+        x[j] += v[j]
+        x[j] = max(0, min(10, x[j]))
+
+        if fitness(x[j]) > fitness(pbest[j]):
+            pbest[j] = x[j]
+
+    gbest = max(pbest, key=fitness)
+
+    print("Iteration:", i+1,
+          "Best:", gbest,
+          "Fitness:", fitness(gbest))
+
+print("Final Best Solution:", gbest)
+print("Final Fitness:", fitness(gbest))
