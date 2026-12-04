@@ -1,0 +1,40 @@
+import random
+
+def fitness(x):
+    return x ** 2
+
+n = int(input("Number of ants: "))
+iterations = int(input("Iterations: "))
+rho = float(input("Evaporation rate: "))
+alpha = float(input("Alpha: "))
+beta = float(input("Beta: "))
+
+solutions = list(range(11))
+pheromone = [1.0] * 11
+best = 0
+
+for i in range(iterations):
+    weights = [
+        pheromone[j] ** alpha *
+        (1 + fitness(j)) ** beta
+        for j in solutions
+    ]
+
+    ants = random.choices(solutions, weights, k=n)
+
+    for ant in ants:
+        if fitness(ant) > fitness(best):
+            best = ant
+
+    for j in solutions:
+        pheromone[j] *= (1 - rho)
+
+    for ant in ants:
+        pheromone[ant] += fitness(ant) / 100
+
+    print("Iteration:", i+1,
+          "Best:", best,
+          "Fitness:", fitness(best))
+
+print("Final Best Solution:", best)
+print("Final Fitness:", fitness(best))
