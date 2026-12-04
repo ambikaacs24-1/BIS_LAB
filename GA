@@ -1,0 +1,41 @@
+import random
+
+def fitness(x):
+    return x ** 2
+
+n = int(input("Population size: "))
+iterations = int(input("Generations: "))
+cr = float(input("Crossover rate: "))
+mr = float(input("Mutation rate: "))
+
+pop = [random.uniform(0, 10) for _ in range(n)]
+best = max(pop, key=fitness)
+
+for i in range(iterations):
+    pop.sort(key=fitness, reverse=True)
+    new_pop = [pop[0]]
+
+    while len(new_pop) < n:
+        p1 = random.choice(pop[:max(1, n//2)])
+        p2 = random.choice(pop[:max(1, n//2)])
+
+        child = p1
+
+        if random.random() < cr:
+            child = (p1 + p2) / 2
+
+        if random.random() < mr:
+            child += random.uniform(-1, 1)
+
+        child = max(0, min(10, child))
+        new_pop.append(child)
+
+    pop = new_pop
+    best = max([best] + pop, key=fitness)
+
+    print("Iteration:", i+1,
+          "Best:", best,
+          "Fitness:", fitness(best))
+
+print("Final Best Solution:", best)
+print("Final Fitness:", fitness(best))
