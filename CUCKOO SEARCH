@@ -1,0 +1,55 @@
+import random
+import math
+
+def fitness(x):
+    return x ** 2
+
+n = int(input("Number of nests: "))
+iterations = int(input("Iterations: "))
+pa = float(input("Discovery probability: "))
+alpha = float(input("Step size: "))
+
+nests = [random.uniform(0, 10) for _ in range(n)]
+best = max(nests, key=fitness)
+
+def levy():
+    beta = 1.5
+
+    sigma = (
+        math.gamma(1 + beta) *
+        math.sin(math.pi * beta / 2) /
+        (math.gamma((1 + beta) / 2) *
+         beta * 2 ** ((beta - 1) / 2))
+    ) ** (1 / beta)
+
+    u = random.gauss(0, sigma)
+    v = random.gauss(0, 1)
+
+    return u / (abs(v) + 1e-10) ** (1 / beta)
+
+for i in range(iterations):
+    for j in range(n):
+
+        new = nests[j] + alpha * levy()
+        new = max(0, min(10, new))
+
+        k = random.randrange(n)
+
+        if fitness(new) > fitness(nests[k]):
+            nests[k] = new
+
+    best = max([best] + nests, key=fitness)
+
+    # Abandon discovered nests
+    for j in range(n):
+        if random.random() < pa:
+            nests[j] = random.uniform(0, 10)
+
+    best = max([best] + nests, key=fitness)
+
+    print("Iteration:", i+1,
+          "Best:", best,
+          "Fitness:", fitness(best))
+
+print("Final Best Solution:", best)
+print("Final Fitness:", fitness(best))
